@@ -1,0 +1,44 @@
+[project]
+name = "ac1-emblem-tool"
+version = "0.1.0"
+description = "Import and export Armored Core emblems on PlayStation memory cards."
+readme = "README.md"
+authors = [{ name = "Lentil" }]
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.14"
+keywords = ["armored-core", "playstation", "emblem", "memory-card"]
+classifiers = [
+    "Environment :: Console",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Games/Entertainment",
+]
+dependencies = [
+    "click>=8.5,<9",
+    "pillow>=13,<14",
+]
+
+[project.scripts]
+ac1-emblem-tool = "ac1_emblem_tool.cli:cli"
+
+[project.urls]
+Repository = "https://gitlab.com/l3ntil/ac1-emblem-tool"
+Issues = "https://gitlab.com/l3ntil/ac1-emblem-tool/-/issues"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.150",
+    "pytest>=9",
+    "ruff>=0.17",
+    "ty>=1",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.21,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[tool.ruff.lint]
+extend-select = ["B", "C90", "I", "UP"]
