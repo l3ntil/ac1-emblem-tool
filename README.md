@@ -4,9 +4,9 @@ Import and export custom emblems on raw PlayStation memory cards (`.mcd` or
 `.mcr`) for *Armored Core*, *Armored Core: Project Phantasma*, and
 *Armored Core: Master of Arena*.
 
-| Raw Emblem |                                     In Game                                     |
-|:---:|:-------------------------------------------------------------------------------:|
-| <img src="assets/emblem.bmp" alt="Original 64x64 emblem" width="256"> | <img src="assets/ingame.png" alt="Imported emblem in Armored Core" width="285"> |
+| Raw Emblem | In Game |
+|:---:|:---:|
+| <img src="https://gitlab.com/l3ntil/ac1-emblem-tool/-/raw/main/assets/emblem.bmp" alt="Original 64x64 emblem" width="256"> | <img src="https://gitlab.com/l3ntil/ac1-emblem-tool/-/raw/main/assets/ingame.png" alt="Imported emblem in Armored Core" width="285"> |
 
 ## Install
 
