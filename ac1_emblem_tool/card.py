@@ -42,6 +42,7 @@ MASTER_OF_ARENA = Game("Master of Arena", 0x180, -1)
 # Accept both Japanese serial separators, but only the Z suffix denotes a bank.
 BANK_GAMES = {
     "BASCUS-94182Z": AC1,
+    "BESCES-00842Z": AC1,
     "BISLPS-00900Z": AC1,
     "BISLPSP00900Z": AC1,
     "BASLUS-00670Z": PROJECT_PHANTASMA,

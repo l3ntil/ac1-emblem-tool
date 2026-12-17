@@ -172,6 +172,7 @@ def test_import_with_keep_palette_changes_only_pixels_and_checksum(
     "bank_id, checksum_offset, sign",
     [
         (b"BASCUS-94182Z", 0x200, 1),
+        (b"BESCES-00842Z", 0x200, 1),
         (b"BISLPS-00900Z", 0x200, 1),
         (b"BISLPSP00900Z", 0x200, 1),
         (b"BASLUS-00670Z", 0x200, 1),
