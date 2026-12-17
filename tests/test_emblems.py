@@ -32,15 +32,15 @@ def card(tmp_path):
     return copyfile(FIXTURE, tmp_path / "card.mcd")
 
 
-@pytest.fixture
-def fragmented_card(tmp_path):
-    """Create a card with a pilot save and a bank split across blocks 2 and 9."""
+def make_fragmented_card(tmp_path, bank_id):
+    """Create a pilot save and an emblem bank split across blocks 2 and 9."""
     data = bytearray(128 * 1024)
     data[:2] = b"MC"
+    pilot_id = bank_id[:-1] + b"A"
 
     for slot, state, link, size, name in [
-        (1, 0x51, 0xFFFF, 8192, b"BASCUS-94182A"),
-        (2, 0x51, 8, 16384, b"BASLUS-01030Z"),
+        (1, 0x51, 0xFFFF, 8192, pilot_id),
+        (2, 0x51, 8, 16384, bank_id),
         (9, 0x53, 0xFFFF, 0, b""),
     ]:
         frame = bytearray(128)
@@ -168,13 +168,28 @@ def test_import_with_keep_palette_changes_only_pixels_and_checksum(
     assert card.read_bytes() == FIXTURE.read_bytes()
 
 
+@pytest.mark.parametrize(
+    "bank_id, checksum_offset, sign",
+    [
+        (b"BASCUS-94182Z", 0x200, 1),
+        (b"BISLPS-00900Z", 0x200, 1),
+        (b"BISLPSP00900Z", 0x200, 1),
+        (b"BASLUS-00670Z", 0x200, 1),
+        (b"BISLPS-01130Z", 0x200, 1),
+        (b"BISLPSP01130Z", 0x200, 1),
+        (b"BASLUS-01030Z", 0x180, -1),
+        (b"BISLPS-01855Z", 0x180, -1),
+        (b"BISLPSP01855Z", 0x180, -1),
+    ],
+)
 def test_import_follows_a_split_emblem_across_the_card(
-    runner, fragmented_card, tmp_path
+    runner, tmp_path, bank_id, checksum_offset, sign
 ):
-    """Importing from standard input should update both blocks of a split emblem."""
-    card = fragmented_card
+    """Import should update both blocks and use the game's checksum rule."""
+    card = make_fragmented_card(tmp_path, bank_id)
     source = card.read_bytes()
     output = tmp_path / "edited.mcd"
+
     bitmap = BytesIO()
     Image.new("RGB", (64, 64), "red").save(bitmap, format="BMP")
 
@@ -184,14 +199,16 @@ def test_import_follows_a_split_emblem_across_the_card(
     assert result.exit_code == 0, result.output
     assert card.read_bytes() == source
 
-    # Position four spans two nonadjacent blocks in Master of Arena.
+    # Emblem four starts in block 2 and continues in block 9.
     expected = bytearray(source)
-    palette = 16384 + 0x184 + 3 * 2080
+    checksum = 2 * 8192 + checksum_offset
+    palette = checksum + 4 + 3 * 2080
     first = 3 * 8192 - (palette + 32)
+
     expected[palette + 2] = 31
     expected[palette + 32 : 3 * 8192] = b"\x11" * first
     expected[9 * 8192 : 9 * 8192 + 2048 - first] = b"\x11" * (2048 - first)
-    struct.pack_into("<i", expected, 16384 + 0x180, -(31 + 2048 * 0x11))
+    struct.pack_into("<i", expected, checksum, sign * (31 + 2048 * 0x11))
 
     assert output.read_bytes() == expected
 

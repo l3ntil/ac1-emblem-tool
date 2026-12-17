@@ -36,11 +36,20 @@ class Game:
 
 
 AC1 = Game("Armored Core", 0x200, 1)
+PROJECT_PHANTASMA = Game("Project Phantasma", 0x200, 1)
+MASTER_OF_ARENA = Game("Master of Arena", 0x180, -1)
+
+# Accept both Japanese serial separators, but only the Z suffix denotes a bank.
 BANK_GAMES = {
     "BASCUS-94182Z": AC1,
     "BISLPS-00900Z": AC1,
-    "BASLUS-00670Z": Game("Project Phantasma", 0x200, 1),
-    "BASLUS-01030Z": Game("Master of Arena", 0x180, -1),
+    "BISLPSP00900Z": AC1,
+    "BASLUS-00670Z": PROJECT_PHANTASMA,
+    "BISLPS-01130Z": PROJECT_PHANTASMA,
+    "BISLPSP01130Z": PROJECT_PHANTASMA,
+    "BASLUS-01030Z": MASTER_OF_ARENA,
+    "BISLPS-01855Z": MASTER_OF_ARENA,
+    "BISLPSP01855Z": MASTER_OF_ARENA,
 }
 
 

@@ -48,7 +48,9 @@ class EmblemCLI(click.Group):
     cls=EmblemCLI,
     context_settings={"help_option_names": ["-h", "--help"]},
     epilog="""
-    Use a raw 128 KiB card from the US trilogy or Japanese Armored Core (SLPS-00900).
+    Use a raw 128 KiB card from the US or Japanese version of Armored Core,
+    Project Phantasma, or Master of Arena.
+
     Run list to find the bank's --slot. Choose --emblem 1 through 7.
     Pilot saves are left unchanged.
 

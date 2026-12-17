@@ -1,8 +1,8 @@
 # Armored Core (PSX) Emblem Import/Export Tool
 
 Import and export custom emblems on raw PlayStation memory cards (`.mcd` or
-`.mcr`) for *Armored Core*, *Armored Core: Project Phantasma*, and
-*Armored Core: Master of Arena*.
+`.mcr`) for the US and Japanese releases of *Armored Core*,
+*Armored Core: Project Phantasma*, and *Armored Core: Master of Arena*.
 
 | Raw Emblem | In Game |
 |:---:|:---:|
