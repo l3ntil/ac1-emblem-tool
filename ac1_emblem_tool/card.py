@@ -83,14 +83,6 @@ class EmblemBank:
 
         return bytes(pixels), PALETTE.unpack_from(self.payload, palette)
 
-    def visible_emblems(self) -> Iterator[int]:
-        """Yield each position that contains a visible pixel."""
-        for number in BANK_EMBLEMS:
-            pixels, palette = self.artwork(number)
-
-            if any(palette[index] for index in set(pixels)):
-                yield number
-
     def replace_emblem(
         self, card: bytes, emblem: int, pixels: bytes, colors: tuple[int, ...]
     ) -> bytearray:
@@ -190,6 +182,30 @@ def _block_slice(block: int) -> slice:
     return slice(block * BLOCK, (block + 1) * BLOCK)
 
 
+def _read_bank(card: bytes, frame: bytes, blocks: tuple[int, ...]) -> EmblemBank | None:
+    """Read a supported emblem bank and skip other saves."""
+    name = frame[10:30].partition(b"\0")[0].decode("ascii", errors="replace")
+    game = BANK_GAMES.get(name)
+
+    if game is None:
+        return None
+
+    (size,) = struct.unpack_from("<I", frame, 4)
+    payload = b"".join(card[_block_slice(block)] for block in blocks)
+
+    if (
+        len(blocks) != 2
+        or size != 2 * BLOCK
+        or not payload.startswith(b"SC")
+        or payload[3] != 2
+    ):
+        raise ValueError(
+            f"unexpected emblem bank structure for {name} at block {blocks[0]}"
+        )
+
+    return EmblemBank(name, game, blocks, _save_title(payload), payload)
+
+
 def read_card(path: Path) -> tuple[bytes, dict[int, EmblemBank]]:
     """Read the card and find supported emblem banks by slot."""
     with path.open("rb") as stream:
@@ -204,26 +220,9 @@ def read_card(path: Path) -> tuple[bytes, dict[int, EmblemBank]]:
     banks = {}
 
     for frame, blocks in _directory_entries(card):
-        name = frame[10:30].partition(b"\0")[0].decode("ascii", errors="replace")
-        game = BANK_GAMES.get(name)
+        bank = _read_bank(card, frame, blocks)
 
-        if game is None:
-            continue
-
-        slot = blocks[0]
-        (size,) = struct.unpack_from("<I", frame, 4)
-        payload = b"".join(card[_block_slice(block)] for block in blocks)
-
-        if (
-            len(blocks) != 2
-            or size != 2 * BLOCK
-            or not payload.startswith(b"SC")
-            or payload[3] != 2
-        ):
-            raise ValueError(
-                f"unexpected emblem bank structure for {name} at block {slot}"
-            )
-
-        banks[slot] = EmblemBank(name, game, blocks, _save_title(payload), payload)
+        if bank is not None:
+            banks[blocks[0]] = bank
 
     return card, banks

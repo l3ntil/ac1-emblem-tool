@@ -16,6 +16,8 @@ classifiers = [
 dependencies = [
     "click>=8.5,<9",
     "pillow>=13,<14",
+    "rich>=15,<16",
+    "rich-pixels>=3.0.1,<4",
 ]
 
 [project.scripts]

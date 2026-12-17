@@ -56,13 +56,24 @@ def _visible_word(word: int) -> int:
     return word & 0x7FFF
 
 
-def encode_bmp(pixels: bytes, palette: tuple[int, ...]) -> bytes:
-    """Encode an emblem as a 4-bit indexed BMP."""
+def emblem_image(pixels: bytes, palette: tuple[int, ...]) -> Image.Image:
+    """Build an indexed image from the emblem's pixels and palette."""
     validate_artwork(pixels, palette)
 
-    # Pillow's standard BMP writer exports P images at 8 bits. Keep the 4-bit layout.
     image = Image.frombytes("P", (SIDE, SIDE), pixels)
     image.putpalette(b"".join(bytes(_bmp_rgb(word)) for word in palette))
+
+    # Several palette entries can be transparent. Opaque black is 0x8000.
+    image.info["transparency"] = bytes(255 if word else 0 for word in palette)
+
+    return image
+
+
+def encode_bmp(pixels: bytes, palette: tuple[int, ...]) -> bytes:
+    """Encode an emblem as a 4-bit indexed BMP."""
+    image = emblem_image(pixels, palette)
+
+    # Pillow's BMP writer saves indexed images at 8 bits.
     colors = _palette_bytes(image, "BGRX")
     rows = image.tobytes("raw", "P;4", 0, -1)
 

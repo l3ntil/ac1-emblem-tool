@@ -22,8 +22,8 @@ FIXTURE = Path(__file__).parent / "fixtures" / "SLUS-01030-1.mcd"
 
 @pytest.fixture
 def runner():
-    """Create a Click test runner that lets exceptions reach pytest."""
-    return CliRunner(catch_exceptions=False)
+    """Run the CLI with plain text output at 80 columns."""
+    return CliRunner(catch_exceptions=False, env={"COLUMNS": "80", "FORCE_COLOR": None})
 
 
 @pytest.fixture
@@ -57,16 +57,39 @@ def fragmented_card(tmp_path):
 
 
 def test_list_shows_only_emblem_banks(runner, card):
-    """The card has five pilot saves and one empty emblem bank in slot 2."""
+    """List should show the empty bank in slot 2 and skip all five pilot saves."""
     result = runner.invoke(cli, ["list", str(card)])
 
     assert result.exit_code == 0, result.output
-    assert result.output.split()[0] == "2"
-    assert "ARMORED CORE EMBLEM DATA" in result.output
-    assert "All seven positions are blank." in result.output
+    assert result.output.count("Bank slot") == 1
+    assert "Bank slot 2 | Armored Core" in result.output
+    assert result.output.count("Blank") == 7
 
-    _, banks = read_card(card)
-    assert set(banks) == {2}
+    for number in range(1, 8):
+        assert f"--slot 2 --emblem {number}" in result.output
+
+
+def test_list_previews_black_artwork_in_its_own_row(runner, card):
+    """A black stripe should appear on the left of emblem 4's preview."""
+    pixels = (b"\x01" * 32 + bytes(32)) * 64
+    palette = (0, 0x8000) + (0,) * 14
+
+    source, banks = read_card(card)
+    card.write_bytes(banks[2].replace_emblem(source, 4, pixels, palette))
+
+    result = runner.invoke(cli, ["list", str(card)])
+
+    assert result.exit_code == 0, result.output
+    assert result.output.count("Blank") == 6
+
+    row = next(
+        line for line in result.output.splitlines() if "--slot 2 --emblem 4" in line
+    )
+    preview = row.split("|")[-2]
+    middle = len(preview) // 2
+
+    assert preview[:middle].strip()
+    assert not preview[middle:].strip()
 
 
 def test_import_rejects_a_pilot_save(runner, card, tmp_path):

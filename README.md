@@ -17,12 +17,22 @@ python3 -m pip install ac1-emblem-tool
 ac1-emblem-tool --help
 ```
 
-## Edit an emblem
+## List banks and emblems
 
-Run `list` to find the bank slot. This example edits emblem 4 in slot 2.
+Run `list` to see all banks and their emblem slots:
 
 ```sh
 ac1-emblem-tool list card.mcd
+```
+
+![Emblem bank with selection flags and previews](https://gitlab.com/l3ntil/ac1-emblem-tool/-/raw/main/assets/list-output.png)
+
+## Edit an emblem
+
+Use the bank's slot number for `--slot` and the row number for `--emblem`.
+This example edits emblem 4 in slot 2.
+
+```sh
 ac1-emblem-tool export card.mcd emblem.bmp --slot 2 --emblem 4
 ```
 

@@ -8,6 +8,7 @@ import click
 
 from .bmp import decode_bmp, encode_bmp
 from .card import BANK_EMBLEMS, SAVE_SLOTS, EmblemBank, read_card
+from .listing import show_banks
 
 OUTPUT_FILE = click.Path(dir_okay=False, readable=False, path_type=Path)
 MAX_BMP_SIZE = 16 * 1024 * 1024
@@ -15,18 +16,19 @@ MAX_BMP_SIZE = 16 * 1024 * 1024
 card_argument = click.argument(
     "card", type=click.Path(exists=True, dir_okay=False, path_type=Path)
 )
+
 slot_option = click.option(
     "--slot",
     type=click.IntRange(SAVE_SLOTS[0], SAVE_SLOTS[-1]),
     required=True,
-    help="Bank slot shown by list.",
+    help="Bank slot shown by the list command.",
 )
 
 emblem_option = click.option(
     "--emblem",
     type=click.IntRange(BANK_EMBLEMS[0], BANK_EMBLEMS[-1]),
     required=True,
-    help="Position within the emblem bank.",
+    help="Emblem number in the selected bank.",
 )
 
 
@@ -64,33 +66,20 @@ def cli() -> None:
     """Edit Armored Core emblem banks on a copy of a PS1 memory card."""
 
 
-@cli.command(
-    "list",
-    epilog=(
-        "Use the first number on each bank line for --slot. You can import into "
-        "any of the seven positions, including an empty one."
-    ),
-)
+@cli.command("list")
 @card_argument
 def list_banks(card: Path) -> None:
-    """Show the banks on CARD and which emblems are visible."""
+    """Preview all seven emblems in each bank on CARD."""
     _, banks = read_card(card)
 
     if not banks:
-        click.echo("No supported Armored Core emblem banks found.")
+        click.echo(
+            "No supported Armored Core emblem banks found.\n"
+            "Save an emblem bank in the game first. Pilot saves cannot be edited."
+        )
         return
 
-    for slot, bank in banks.items():
-        click.echo(
-            f"{slot:>2}  {bank.game.title:<18}  {bank.name}  {bank.title}".rstrip()
-        )
-        visible = ", ".join(map(str, bank.visible_emblems()))
-
-        click.echo(
-            f"    Visible artwork in {visible}"
-            if visible
-            else "    All seven positions are blank."
-        )
+    show_banks(banks)
 
 
 def _select_bank(path: Path, slot: int) -> tuple[bytes, EmblemBank]:
